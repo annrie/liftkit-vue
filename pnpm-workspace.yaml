@@ -25,13 +25,17 @@ overrides:
   #   2026-10-24: 3.1.9 で GHSA-w74x-v6f9-j3xg (%エンコードされた scheme のデコードによる scheme 偽装)・
   #   GHSA-wjr9-j795-jxcr (WHATWG の host 正規化を検査しない host confusion) ほか Low 2件に対応
   fast-uri@^3.0.0: ^3.1.9
+  # cross-spawn: 2026-12-11 追加。7.0.6 に Windows のコマンド注入(GHSA-ghv9-86vm-4v8m 重大・GHSA-w3gc-668g-rf8f 高)。
+  #   7.1.1 で両方直り、7.1.2 はその不具合修正
+  cross-spawn@^7.0.0: ^7.1.2
   # node-forge: 2026-10-31 追加。1.4.1 で 12 件に対応(High 6 件: RSA PKCS#1 v1.5 の署名検証
   # GHSA-86w9-cpqp-85rv、PEM の ReDoS GHSA-7wch-p9px-956x、PKCS#12 の MAC 偽造 GHSA-jc66-7q78-782g、
   # TLS の DoS GHSA-8hrf-8g6f-7xwp / GHSA-hqq3-7jhf-c5jx、X.509 basicConstraints の回避 GHSA-5x38-2vff-x55p)。
   # 以前は最新が 1.4.0 で修正版が無かった。listhen の dev 用証明書生成で使う。
   # 2026-11-24: 1.4.3 で GHSA-w4xr-hqv8-ch44・GHSA-6cv4-p8m7-4r25・GHSA-j8rw-jp99-435v(moderate)と
   # GHSA-6889-vf6x-f3g5(low)に対応。
-  node-forge: ^1.4.3
+  # 2026-12-11: 1.4.4 で GHSA-w73w-hhm4-q25p(マルチプライム RSA 鍵を 2 素数として読む、Low)に対応。
+  node-forge: ^1.4.4
   # serialize-javascript: 2026-10-24。7.1.3 で GHSA-m5mm-p8h7-m29v (関数本体末尾の </script による XSS、Low) に対応。
   #   nitropack → @rollup/plugin-terser 経由のビルド時依存。
   serialize-javascript@^7.0.0: ^7.1.3
@@ -48,6 +52,11 @@ overrides:
   #   GHSA-4vpr-x523-8j87 (<foreignObject> 内の HTML イベントハンドラ未除去)
   #   cssnano → postcss-svgo 経由の推移的依存。4.1.0 は XML 検証が厳格化されるため build で検証済み。
   svgo@^4.0.0: ^4.1.0
+  # tar: 2026-12-11 追加。7.5.24 へ。残りの指摘(GHSA-rgjp-p5j7-w36x ほか)は 8.0.0 でしか直らないが、
+  #   @mapbox/node-pre-gyp 2.0.3 が ^7.4.0 を求めるので 8 は押し付けない(上流待ち)
+  tar@^7.0.0: ^7.5.24
+  # terser: 2026-12-11 追加。5.51.3 で GHSA-6jpm-p5cq-9q44(入力ソースマップの sourcesContent が漏れる)に対応。
+  terser@^5.0.0: ^5.51.3
   # postcss-selector-parser: 2026-10-06 の Snyk 指摘(Inefficient Algorithmic Complexity、7.1.5 以前)。
   #   7.1.6 で解消。packages/nuxt と playground が postcss 系プラグイン経由で牽引する推移的依存。
   postcss-selector-parser@^7.0.0: ^7.1.6
