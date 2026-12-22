@@ -28,6 +28,18 @@ overrides:
   # cross-spawn: 2026-12-11 追加。7.0.6 に Windows のコマンド注入(GHSA-ghv9-86vm-4v8m 重大・GHSA-w3gc-668g-rf8f 高)。
   #   7.1.1 で両方直り、7.1.2 はその不具合修正
   cross-spawn@^7.0.0: ^7.1.2
+  # glob: AbortSignal による中断の回避(GHSA-3g3m-2fjr-6pw4、修正 13.0.7)と ignore の展開上限の漏れ
+  #   (GHSA-qxr8-q827-836c、修正 14.0.6)。13 系を求めるのは js-beautify だけで、使うのはその CLI のみ。2026-12-22
+  glob@^13.0.0: ^14.0.6
+  # minimatch: DoS(GHSA-g3hv-75wg-m249、修正 11.0.1)、escape() の誤り(GHSA-c859-jr93-m5j4、11.0.8)、
+  #   キャッシュの重み付け回避(GHSA-3924-r96c-gp9w、11.0.10)。10 系以前には修正版が無い。
+  #   11 は makeRe() と set の中の RegExp を無くしたので、glob 13 以前とは組めない。glob とセットで上げる。2026-12-22
+  minimatch@^10.0.0: ^11.0.10
+  minimatch@^11.0.0: ^11.0.10
+  # css-what: 深い入れ子のセレクターでのスタック枯渇 2 件(GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff)と、区切り文字を
+  #   そのまま出力するセレクターの注入(GHSA-4x64-245j-54h4)。修正は 8.1.0 だけ。8 系の破壊的変更は ESM 専用になったことで、
+  #   Node 22 なら CJS からも読める。引くのは svgo・css-select 6(cssnano)で、ビルドした CSS が更新前と同じになることを確かめた。2026-12-22
+  css-what@^7.0.0: ^8.1.0
   # node-forge: 2026-10-31 追加。1.4.1 で 12 件に対応(High 6 件: RSA PKCS#1 v1.5 の署名検証
   # GHSA-86w9-cpqp-85rv、PEM の ReDoS GHSA-7wch-p9px-956x、PKCS#12 の MAC 偽造 GHSA-jc66-7q78-782g、
   # TLS の DoS GHSA-8hrf-8g6f-7xwp / GHSA-hqq3-7jhf-c5jx、X.509 basicConstraints の回避 GHSA-5x38-2vff-x55p)。
@@ -36,6 +48,8 @@ overrides:
   # GHSA-6889-vf6x-f3g5(low)に対応。
   # 2026-12-11: 1.4.4 で GHSA-w73w-hhm4-q25p(マルチプライム RSA 鍵を 2 素数として読む、Low)に対応。
   node-forge: ^1.4.4
+  # semver: 範囲指定の解析の ReDoS(GHSA-rfgr-cjwv-66j6)。6 系の修正版は 6.3.2。@babel/core 7 経由のビルド時のみ。2026-12-22
+  semver@^6.0.0: ^6.3.2
   # serialize-javascript: 2026-10-24。7.1.3 で GHSA-m5mm-p8h7-m29v (関数本体末尾の </script による XSS、Low) に対応。
   #   nitropack → @rollup/plugin-terser 経由のビルド時依存。
   serialize-javascript@^7.0.0: ^7.1.3
@@ -52,9 +66,10 @@ overrides:
   #   GHSA-4vpr-x523-8j87 (<foreignObject> 内の HTML イベントハンドラ未除去)
   #   cssnano → postcss-svgo 経由の推移的依存。4.1.0 は XML 検証が厳格化されるため build で検証済み。
   svgo@^4.0.0: ^4.1.0
-  # tar: 2026-12-11 追加。7.5.24 へ。残りの指摘(GHSA-rgjp-p5j7-w36x ほか)は 8.0.0 でしか直らないが、
-  #   @mapbox/node-pre-gyp 2.0.3 が ^7.4.0 を求めるので 8 は押し付けない(上流待ち)
-  tar@^7.0.0: ^7.5.24
+  # tar: 展開先の外へのリンク作成や DoS など 22 件(GHSA-gvrf-jx37-rjv5・GHSA-7c32-79xj-j3jp ほか)。8.0.2 で全件に対応。
+  #   7 系を求めるのは @vercel/nft → @mapbox/node-pre-gyp 2.0.3(^7.4.0)だけで、tar を使うのはその install / package コマンドのみ。
+  #   nft はどちらも呼ばないので 8 に上げる(node-gyp はこのリポジトリの依存に無い)。node-pre-gyp が 8 を求めたら外す。2026-12-22
+  tar@^7.0.0: ^8.0.2
   # terser: 2026-12-11 追加。5.51.3 で GHSA-6jpm-p5cq-9q44(入力ソースマップの sourcesContent が漏れる)に対応。
   terser@^5.0.0: ^5.51.3
   # postcss-selector-parser: 2026-10-06 の Snyk 指摘(Inefficient Algorithmic Complexity、7.1.5 以前)。
@@ -79,6 +94,4 @@ overrides:
   #   picomatch 4.0.7 (SNYK-JS-PICOMATCH-21248802、ReDoS。全バージョンが対象で修正版なし。
   #   playground と packages/nuxt の両方で通知。ビルド時のグロブ展開で、パターンは開発者が書いたものだけ)
   # 2026-10-31 追記(pnpm audit。修正がメジャー更新でしか提供されず、牽引元の宣言レンジを破る):
-  #   glob 10.x〜13.x (AbortSignal による中断の回避、修正は 14.0.2) と minimatch 3.x〜10.x
-  #   (DoS、修正は 11.0.1)。多数のビルドツールが旧メジャーを宣言している
   #   happy-dom 20.14.6 (GHSA-834v-8h66-3h79 ほか、修正は 21.0.4 以降。devDependency で、テストだけが使う)
