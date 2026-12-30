@@ -50,7 +50,9 @@ overrides:
   # 2026-11-24: 1.4.3 で GHSA-w4xr-hqv8-ch44・GHSA-6cv4-p8m7-4r25・GHSA-j8rw-jp99-435v(moderate)と
   # GHSA-6889-vf6x-f3g5(low)に対応。
   # 2026-12-11: 1.4.4 で GHSA-w73w-hhm4-q25p(マルチプライム RSA 鍵を 2 素数として読む、Low)に対応。
-  node-forge: ^1.4.4
+  # 2026-12-30: 1.6.0 で 9 件(High 3 件: forge.http のホスト名検査 GHSA-9qhm-wq3j-j774、X.509 の name constraints の回避
+  # GHSA-3749-gxg9-4qm7 / GHSA-m29p-c7xq-xwj3)に対応。
+  node-forge: ^1.6.0
   # semver: 範囲指定の解析の ReDoS(GHSA-rfgr-cjwv-66j6)。6 系の修正版は 6.3.2。@babel/core 7 経由のビルド時のみ。2026-12-22
   semver@^6.0.0: ^6.3.2
   # serialize-javascript: 2026-10-24。7.1.3 で GHSA-m5mm-p8h7-m29v (関数本体末尾の </script による XSS、Low) に対応。
