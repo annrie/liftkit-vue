@@ -30,12 +30,16 @@ overrides:
   cross-spawn@^7.0.0: ^7.1.2
   # glob: AbortSignal による中断の回避(GHSA-3g3m-2fjr-6pw4、修正 13.0.7)と ignore の展開上限の漏れ
   #   (GHSA-qxr8-q827-836c、修正 14.0.6)。13 系を求めるのは js-beautify だけで、使うのはその CLI のみ。2026-12-22
-  glob@^13.0.0: ^14.0.6
+  #   2026-12-31: 14.0.9 までの修正に加え、15 でしか直らない GHSA-ph72-6qx5-m2gq・GHSA-w4g8-mp59-hhc3 に対応するため 15 へ上げる。
+  #   14 系を求めるのは @vercel/nft(nitropack)で、15 でも動く
+  glob@^13.0.0: ^15.0.14
+  glob@^14.0.0: ^15.0.14
   # minimatch: DoS(GHSA-g3hv-75wg-m249、修正 11.0.1)、escape() の誤り(GHSA-c859-jr93-m5j4、11.0.8)、
   #   キャッシュの重み付け回避(GHSA-3924-r96c-gp9w、11.0.10)。10 系以前には修正版が無い。
   #   11 は makeRe() と set の中の RegExp を無くしたので、glob 13 以前とは組めない。glob とセットで上げる。2026-12-22
-  minimatch@^10.0.0: ^11.0.10
-  minimatch@^11.0.0: ^11.0.10
+  #   2026-12-31: GHSA-69rp-mmxg-f33g(@isaacs/nonrecursive-glob-match 1.1.11 以上も要る)・GHSA-p9q2-3w37-w9wr に対応
+  minimatch@^10.0.0: ^11.0.31
+  minimatch@^11.0.0: ^11.0.31
   # css-select: domutils 3 系の二乗時間 3 件(GHSA-42h4-gpjh-8xhf ほか、修正 4.1.0)を消すため、domutils 4 を使う 7 系へ上げる。
   #   引くのは svgo 4.1.0(cssnano)だけで、svgo は自前の adapter を渡すので domutils の変更は及ばない。2026-12-23
   css-select@^6.0.0: ^7.0.0
@@ -57,7 +61,8 @@ overrides:
   semver@^6.0.0: ^6.3.2
   # serialize-javascript: 2026-10-24。7.1.3 で GHSA-m5mm-p8h7-m29v (関数本体末尾の </script による XSS、Low) に対応。
   #   nitropack → @rollup/plugin-terser 経由のビルド時依存。
-  serialize-javascript@^7.0.0: ^7.1.3
+  #   2026-12-31: 7.1.7 で Snyk だけが出している指摘(Critical を含む)に対応
+  serialize-javascript@^7.0.0: ^7.1.7
   # undici: 2026-09-04 の一括 advisory(cache interceptor のクロスオリジン汚染 GHSA-vp8m-p9jh-q5pm、
   # BalancedPool の TLS 検証コールバック欠落 GHSA-w293-vg96-wgc3、WebSocket サブプロトコルの
   # 未処理 TypeError GHSA-rfgv-xxqx-mfg5 ほか 8 件)。 nuxt 本体経由の 8 系のみ。
@@ -74,7 +79,10 @@ overrides:
   # tar: 展開先の外へのリンク作成や DoS など 22 件(GHSA-gvrf-jx37-rjv5・GHSA-7c32-79xj-j3jp ほか)。8.0.2 で全件に対応。
   #   7 系を求めるのは @vercel/nft → @mapbox/node-pre-gyp 2.0.3(^7.4.0)だけで、tar を使うのはその install / package コマンドのみ。
   #   nft はどちらも呼ばないので 8 に上げる(node-gyp はこのリポジトリの依存に無い)。node-pre-gyp が 8 を求めたら外す。2026-12-22
-  tar@^7.0.0: ^8.0.2
+  #   2026-12-31: GHSA-q375-c72j-q2hj(8.2.1)・GHSA-h4px-73qx-fmc4(8.2.2)に対応
+  tar@^7.0.0: ^8.2.2
+  # ws: 細工した通信による DoS 5 件(High。GHSA-37g9-w4hg-h9qr・GHSA-8862-65x6-997w ほか、修正 8.23.4)。開発サーバーが使う。2026-12-31
+  ws@^8.0.0: ^8.23.4
   # terser: 2026-12-11 追加。5.51.3 で GHSA-6jpm-p5cq-9q44(入力ソースマップの sourcesContent が漏れる)に対応。
   terser@^5.0.0: ^5.51.3
   # postcss-selector-parser: 2026-10-06 の Snyk 指摘(Inefficient Algorithmic Complexity、7.1.5 以前)。
